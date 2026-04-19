@@ -1,0 +1,902 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Post-Transplant Complications Timeline</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --red-900: #2d0a0a;
+    --red-800: #501313;
+    --red-700: #791f1f;
+    --red-600: #a32d2d;
+    --red-500: #c03030;
+    --red-400: #e24b4a;
+    --red-300: #f09595;
+    --red-200: #f7c1c1;
+    --red-100: #fcebeb;
+
+    --amb-700: #633806;
+    --amb-600: #854f0b;
+    --amb-500: #ba7517;
+    --amb-400: #ef9f27;
+    --amb-300: #fac775;
+    --amb-200: #faeeda;
+    --amb-100: #fff9f0;
+
+    --bg: #0c0808;
+    --bg2: #130e0e;
+    --surface: #1e1414;
+    --surface2: #261818;
+    --border: rgba(140,60,30,0.16);
+    --border-bright: rgba(162,80,45,0.32);
+    --text-primary: #f5e8e0;
+    --text-secondary: #c4a898;
+    --text-muted: #8a6858;
+    --font-display: 'DM Serif Display', serif;
+    --font-mono: 'DM Mono', monospace;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text-primary);
+    font-family: var(--font-mono);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 0;
+    opacity: 0.45;
+  }
+
+  .app {
+    position: relative;
+    z-index: 1;
+    max-width: 1140px;
+    margin: 0 auto;
+    padding: 48px 32px 72px;
+  }
+
+  .header {
+    margin-bottom: 40px;
+    border-left: 3px solid var(--red-600);
+    padding-left: 20px;
+  }
+  .header-eyebrow {
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--red-400);
+    margin-bottom: 10px;
+  }
+  .header h1 {
+    font-family: var(--font-display);
+    font-size: clamp(20px, 3vw, 32px);
+    font-weight: 400;
+    line-height: 1.2;
+    margin-bottom: 6px;
+  }
+  .header-sub { font-size: 12px; color: var(--text-muted); font-weight: 300; }
+
+  /* Controls row */
+  .controls {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    align-items: center;
+    margin-bottom: 24px;
+  }
+  .control-group {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+  .control-label {
+    font-size: 9.5px;
+    letter-spacing: 0.13em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    margin-right: 2px;
+  }
+  .filter-btn {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 500;
+    padding: 5px 12px;
+    border-radius: 3px;
+    border: 1px solid var(--border-bright);
+    background: transparent;
+    color: var(--text-secondary);
+    cursor: pointer;
+    transition: all 0.16s ease;
+    letter-spacing: 0.03em;
+  }
+  .filter-btn:hover { background: var(--surface); color: var(--text-primary); }
+  .filter-btn.active-all  { background: var(--surface2); border-color: rgba(200,120,80,0.5); color: var(--text-primary); }
+  .filter-btn.active-inf  { background: var(--red-700); border-color: var(--red-500); color: var(--red-100); }
+  .filter-btn.active-comp { background: var(--amb-700); border-color: var(--amb-500); color: var(--amb-200); }
+  .filter-btn.active-sub  { background: var(--surface2); border-color: var(--border-bright); color: var(--text-primary); }
+
+  .divider { width: 1px; height: 22px; background: var(--border-bright); margin: 0 4px; }
+
+  /* Slider */
+  .slider-section {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 28px;
+    padding: 13px 18px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+  }
+  .slider-label { font-size: 9.5px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--text-muted); white-space: nowrap; }
+  #month-slider {
+    flex: 1; -webkit-appearance: none;
+    height: 3px; background: var(--surface2); border-radius: 2px; outline: none; cursor: pointer;
+  }
+  #month-slider::-webkit-slider-thumb {
+    -webkit-appearance: none; width: 14px; height: 14px;
+    border-radius: 50%; background: var(--red-500); border: 2px solid var(--red-300); cursor: pointer;
+  }
+  .slider-value { font-size: 13px; font-weight: 500; color: var(--red-300); min-width: 100px; text-align: right; }
+
+  /* Chart */
+  .chart-wrap {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 20px 24px 20px;
+    overflow: hidden;
+  }
+
+  /* Section header (Infections / Allograft Complications) */
+  .section-divider {
+    display: grid;
+    grid-template-columns: 170px 1fr;
+    align-items: center;
+    margin: 14px 0 4px;
+  }
+  .section-divider-label {
+    font-family: var(--font-display);
+    font-size: 11px;
+    font-style: italic;
+    color: var(--text-muted);
+    text-align: right;
+    padding-right: 14px;
+    letter-spacing: 0.02em;
+  }
+  .section-divider-line {
+    height: 1px;
+  }
+
+  /* Category label rows */
+  .row {
+    display: grid;
+    grid-template-columns: 170px 1fr;
+    align-items: center;
+    min-height: 26px;
+    margin-bottom: 1px;
+    transition: opacity 0.22s ease;
+  }
+  .row.dimmed { opacity: 0.1; pointer-events: none; }
+  .row.highlighted .row-label { color: var(--red-200); }
+  .row.highlighted-comp .row-label { color: var(--amb-300); }
+
+  .row-label {
+    font-size: 11px;
+    font-weight: 400;
+    color: var(--text-secondary);
+    text-align: right;
+    padding-right: 14px;
+    cursor: pointer;
+    transition: color 0.14s;
+    font-style: italic;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .row-label:hover { color: var(--red-300); }
+  .row-label.comp-label:hover { color: var(--amb-300); }
+  .row-label.cat-head {
+    font-family: var(--font-display);
+    font-style: italic;
+    font-size: 12.5px;
+    color: var(--text-muted);
+    cursor: default;
+    padding-top: 8px;
+  }
+
+  /* Bar track */
+  .bar-track {
+    position: relative;
+    height: 26px;
+    display: flex;
+    align-items: center;
+  }
+  .bar-track::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: repeating-linear-gradient(
+      to right,
+      transparent 0px,
+      transparent calc(var(--cell-w) - 0.5px),
+      rgba(162,45,45,0.06) calc(var(--cell-w) - 0.5px),
+      rgba(162,45,45,0.06) var(--cell-w)
+    );
+    background-size: var(--cell-w) 100%;
+    pointer-events: none;
+  }
+
+  .bar {
+    position: absolute;
+    height: 9px;
+    border-radius: 2px;
+    top: 50%;
+    transform: translateY(-50%);
+    cursor: pointer;
+    transition: filter 0.15s;
+  }
+  .bar:hover { filter: brightness(1.25); }
+  .bar::after {
+    content: attr(data-tip);
+    position: absolute;
+    bottom: calc(100% + 8px);
+    left: 50%;
+    transform: translateX(-50%);
+    background: var(--surface2);
+    border: 1px solid var(--border-bright);
+    color: var(--text-primary);
+    font-size: 11px;
+    padding: 5px 9px;
+    border-radius: 3px;
+    white-space: nowrap;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.14s;
+    z-index: 10;
+  }
+  .bar:hover::after { opacity: 1; }
+
+  .bar-arrow {
+    position: absolute;
+    height: 2px;
+    top: 50%;
+    transform: translateY(-50%);
+    pointer-events: none;
+  }
+
+  /* Cursor line */
+  #cursor-line {
+    position: absolute;
+    top: 0; width: 1.5px;
+    background: var(--red-400);
+    opacity: 0; pointer-events: none;
+    transition: left 0.08s ease, opacity 0.18s;
+    z-index: 5; border-radius: 1px;
+  }
+  #cursor-line.visible { opacity: 0.65; }
+
+  /* X axis */
+  .x-axis-row {
+    display: grid;
+    grid-template-columns: 170px 1fr;
+    margin-top: 10px;
+    border-top: 1px solid var(--border-bright);
+    padding-top: 8px;
+  }
+  .x-ticks-wrap { position: relative; height: 20px; }
+  .x-tick {
+    position: absolute;
+    font-size: 10px;
+    color: var(--text-muted);
+    transform: translateX(-50%);
+  }
+  .x-tick.special { color: var(--red-300); font-weight: 500; }
+  .axis-label-row {
+    display: grid;
+    grid-template-columns: 170px 1fr;
+    margin-top: 4px;
+  }
+  .axis-label { font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--text-muted); text-align: center; }
+
+  /* Detail panel */
+  #detail-panel {
+    position: fixed;
+    right: 28px; top: 50%;
+    transform: translateY(-50%);
+    width: 270px;
+    background: var(--surface);
+    border: 1px solid var(--border-bright);
+    border-radius: 6px;
+    padding: 20px;
+    font-size: 12px;
+    opacity: 0; pointer-events: none;
+    transition: opacity 0.2s ease;
+    z-index: 100;
+  }
+  #detail-panel.visible { opacity: 1; pointer-events: auto; }
+  #detail-panel.comp-mode { border-color: rgba(186,117,23,0.5); }
+  .dp-type { font-size: 9px; letter-spacing: 0.15em; text-transform: uppercase; margin-bottom: 8px; }
+  .dp-type.inf  { color: var(--red-400); }
+  .dp-type.comp { color: var(--amb-400); }
+  .dp-name { font-family: var(--font-display); font-size: 17px; font-style: italic; color: var(--text-primary); margin-bottom: 14px; line-height: 1.25; }
+  .dp-row { display: flex; justify-content: space-between; margin-bottom: 6px; }
+  .dp-key { color: var(--text-muted); font-size: 11px; }
+  .dp-val { color: var(--text-secondary); font-size: 11px; font-weight: 500; }
+  .dp-notes { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--border); font-size: 11px; color: var(--text-muted); line-height: 1.65; }
+  .dp-close { float: right; background: none; border: none; color: var(--text-muted); cursor: pointer; font-size: 15px; line-height: 1; padding: 0; }
+  .dp-close:hover { color: var(--amb-400); }
+
+  /* Legend */
+  .legend {
+    display: flex;
+    gap: 20px;
+    flex-wrap: wrap;
+    margin-top: 18px;
+    padding-top: 14px;
+    border-top: 1px solid var(--border);
+    align-items: center;
+  }
+  .legend-item { display: flex; align-items: center; gap: 7px; font-size: 10px; color: var(--text-muted); }
+  .leg-bar { width: 20px; height: 7px; border-radius: 1px; }
+  .leg-arr { width: 20px; height: 2px; position: relative; }
+  .leg-arr::after { content:''; position:absolute; right:0; top:50%; transform:translateY(-50%); border-top:3px solid transparent; border-bottom:3px solid transparent; }
+
+  /* Active badge */
+  .active-badge {
+    display: none;
+    align-items: center;
+    gap: 6px;
+    font-size: 11px;
+    color: var(--red-300);
+    background: rgba(162,45,45,0.1);
+    border: 1px solid rgba(162,45,45,0.22);
+    border-radius: 3px;
+    padding: 4px 10px;
+    margin-left: 6px;
+  }
+  .active-badge.show { display: inline-flex; }
+  .active-badge strong { color: var(--red-200); }
+
+  @media (max-width: 820px) {
+    .app { padding: 24px 14px 48px; }
+    #detail-panel { display: none; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="header">
+    <div class="header-eyebrow">Transplant Medicine Reference</div>
+    <h1>Post-Transplant Complications Timeline</h1>
+    <div class="header-sub">Infectious &amp; non-infectious complications following solid organ transplantation · Click any row for detail</div>
+  </div>
+
+  <div class="controls">
+    <span class="control-label">Show</span>
+    <div class="control-group" id="view-btns">
+      <button class="filter-btn active-all" data-view="all">All</button>
+      <button class="filter-btn" data-view="infections">Infections only</button>
+      <button class="filter-btn" data-view="complications">Complications only</button>
+    </div>
+    <div class="divider"></div>
+    <span class="control-label">Infections</span>
+    <div class="control-group" id="inf-btns">
+      <button class="filter-btn active-sub" data-cat="all-inf">All</button>
+      <button class="filter-btn" data-cat="Viral">Viral</button>
+      <button class="filter-btn" data-cat="Bacterial">Bacterial</button>
+      <button class="filter-btn" data-cat="Fungal">Fungal</button>
+      <button class="filter-btn" data-cat="Parasitic">Parasitic</button>
+    </div>
+    <span class="active-badge" id="active-badge">
+      Month <strong id="active-month-num"></strong>: <strong id="active-count"></strong> active
+    </span>
+  </div>
+
+  <div class="slider-section">
+    <span class="slider-label">Month cursor</span>
+    <input type="range" id="month-slider" min="0" max="26" step="0.25" value="0">
+    <span class="slider-value" id="slider-lbl">Drag to explore</span>
+  </div>
+
+  <div class="chart-wrap" id="chart-wrap">
+    <div id="chart-inner" style="position:relative;"></div>
+    <div class="x-axis-row">
+      <div></div>
+      <div class="x-ticks-wrap" id="x-ticks"></div>
+    </div>
+    <div class="axis-label-row">
+      <div></div>
+      <div class="axis-label">Time after transplantation</div>
+    </div>
+    <div class="legend">
+      <div class="legend-item">
+        <div class="leg-bar" style="background:#c03030"></div> Infection — defined window
+      </div>
+      <div class="legend-item">
+        <div class="leg-arr" style="background:linear-gradient(to right,#a32d2d,transparent)">
+          <span style="position:absolute;right:0;top:50%;transform:translateY(-50%);width:0;height:0;border-left:6px solid #a32d2d;border-top:3px solid transparent;border-bottom:3px solid transparent;"></span>
+        </div> Infection — ongoing risk
+      </div>
+      <div class="legend-item">
+        <div class="leg-bar" style="background:#ba7517"></div> Allograft complication
+      </div>
+      <div class="legend-item">
+        <div class="leg-arr" style="background:linear-gradient(to right,#854f0b,transparent)">
+          <span style="position:absolute;right:0;top:50%;transform:translateY(-50%);width:0;height:0;border-left:6px solid #854f0b;border-top:3px solid transparent;border-bottom:3px solid transparent;"></span>
+        </div> Complication — ongoing
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Detail panel -->
+<div id="detail-panel">
+  <button class="dp-close" id="dp-close">✕</button>
+  <div class="dp-type" id="dp-type"></div>
+  <div class="dp-name" id="dp-name"></div>
+  <div class="dp-row"><span class="dp-key">Onset</span><span class="dp-val" id="dp-onset"></span></div>
+  <div class="dp-row"><span class="dp-key">Peak / window</span><span class="dp-val" id="dp-peak"></span></div>
+  <div class="dp-row"><span class="dp-key">Duration</span><span class="dp-val" id="dp-dur"></span></div>
+  <div class="dp-notes" id="dp-notes"></div>
+</div>
+
+<script>
+// ── Time axis ──────────────────────────────────────────────────────────────
+// We map a conceptual axis with these breakpoints:
+//  0 = D0, 1 = H24 (1 day), 7 = W1 (1 week), 30 = M1, 180 = M6, 365 = Y1, 730 = Y2
+// We'll use a log-ish compressed scale with defined segments:
+// Segment 0–1 day, 1 day–1 wk, 1 wk–1 mo, 1 mo–6 mo, 6 mo–1 yr, 1 yr–2 yr+
+const TICKS = [
+  { days: 0,   label: 'D0' },
+  { days: 1,   label: 'H24' },
+  { days: 7,   label: 'W1' },
+  { days: 30,  label: 'M1' },
+  { days: 180, label: 'M6' },
+  { days: 365, label: 'Y1' },
+  { days: 730, label: 'Y2' },
+];
+const AXIS_END_DAYS = 800; // a little beyond Y2
+
+// Segments (pairs of [startDays, endDays]) with equal pixel width
+// Compressed early timepoints, stretched later
+const SEGMENTS = [
+  [0, 1],     // D0–H24
+  [1, 7],     // H24–W1
+  [7, 30],    // W1–M1
+  [30, 180],  // M1–M6
+  [180, 365], // M6–Y1
+  [365, 730], // Y1–Y2
+  [730, 800], // Y2+
+];
+const SEG_WEIGHTS = [0.5, 0.75, 1, 2, 2, 2, 0.75]; // relative pixel widths
+const SEG_TOTAL = SEG_WEIGHTS.reduce((a,b)=>a+b,0);
+
+let trackWidth = 700;
+
+function daysToFrac(d) {
+  // Returns 0..1 position on axis
+  let frac = 0;
+  let remaining = d;
+  for (let i = 0; i < SEGMENTS.length; i++) {
+    const [s, e] = SEGMENTS[i];
+    const w = SEG_WEIGHTS[i] / SEG_TOTAL;
+    if (remaining <= 0) break;
+    if (d >= e) {
+      frac += w;
+      remaining -= (e - s);
+    } else {
+      frac += w * ((d - s) / (e - s));
+      break;
+    }
+  }
+  return Math.min(frac, 1);
+}
+
+function daysToX(d) { return daysToFrac(d) * trackWidth; }
+
+// ── Data ────────────────────────────────────────────────────────────────────
+// type: 'inf' | 'comp'
+// cat: category (for infections: Viral/Bacterial/Fungal/Parasitic; for comp: 'Allograft')
+// start/end: days (null end = continues)
+// continues: bool
+
+const ITEMS = [
+  // ── ALLOGRAFT COMPLICATIONS ──
+  { type:'comp', cat:'Allograft', name:'Hyperacute rejection',
+    start:0, end:1, continues:false,
+    peak:'Minutes–hours', display:'D0 – H24',
+    notes:'Antibody-mediated. Preformed donor-specific antibodies (DSA) cause immediate graft thrombosis and necrosis. Prevention via crossmatch testing. Largely eliminated in modern practice by pre-transplant screening.' },
+  { type:'comp', cat:'Allograft', name:'PGD (primary graft dysfunction)',
+    start:0, end:7, continues:false,
+    peak:'First 72 hours', display:'D0 – W1',
+    notes:'Ischemia-reperfusion injury. Graded 0–3 (ISHLT criteria for lungs). PGD grade 3 carries ~30% 30-day mortality. Risk factors: prolonged ischemic time, donor smoking, recipient pulmonary hypertension. Management: lung-protective ventilation, ECMO as bridge.' },
+  { type:'comp', cat:'Allograft', name:'Acute cellular rejection',
+    start:30, end:180, continues:false,
+    peak:'1–3 months', display:'M1 – M6',
+    notes:'T-cell mediated. Diagnosed by biopsy (transbronchial in lung Tx). ISHLT grade A0–A4. Treatment: pulse corticosteroids ± augmentation of baseline immunosuppression. Recurrent acute rejection predicts chronic allograft dysfunction.' },
+  { type:'comp', cat:'Allograft', name:'BOS (bronchiolitis obliterans syndrome)',
+    start:365, end:null, continues:true,
+    peak:'Year 1 onward', display:'Y1 →',
+    notes:'Obstructive phenotype of chronic lung allograft dysfunction (CLAD). Defined by ≥20% decline in FEV₁ from best post-transplant value. Pathology: fibro-obliterative bronchiolitis. Treatment: azithromycin, extracorporeal photopheresis, re-transplantation in selected cases.' },
+  { type:'comp', cat:'Allograft', name:'RAS (restrictive allograft syndrome)',
+    start:365, end:null, continues:true,
+    peak:'Year 1–2 onward', display:'Y1 – Y2+',
+    notes:'Restrictive phenotype of CLAD. Defined by ≥20% decline in TLC or persistent opacities on CT. Worse prognosis than BOS (median survival ~18 months after diagnosis). Pleuroparenchymal fibroelastosis on histology.' },
+
+  // ── VIRAL INFECTIONS ──
+  { type:'inf', cat:'Viral', name:'HSV',
+    start:0, end:30, continues:true,
+    peak:'0–1 mo', display:'D0 → ongoing',
+    notes:'Early reactivation. Prophylaxis with acyclovir/valacyclovir standard in seropositive recipients. Late breakthrough possible especially with dose reduction.' },
+  { type:'inf', cat:'Viral', name:'CMV onset',
+    start:30, end:120, continues:true,
+    peak:'1–4 mo', display:'M1 – M4 → ongoing',
+    notes:'Most common viral infection post-transplant. D+/R− highest risk. Monitor by PCR; prophylaxis or preemptive strategy used. Late disease (retinitis, colitis) beyond 6 months, especially after prophylaxis discontinuation.' },
+  { type:'inf', cat:'Viral', name:'EBV, VZV, influenza, RSV, adenovirus',
+    start:30, end:120, continues:true,
+    peak:'1–4 mo', display:'M1 – M4 → ongoing',
+    notes:'EBV → PTLD risk especially in D+/R−. VZV reactivation peaks 1–4 mo. Respiratory viruses year-round but severity amplified by immunosuppression.' },
+  { type:'inf', cat:'Viral', name:'Hepatitis B / C onset',
+    start:0, end:30, continues:true,
+    peak:'Early', display:'D0 → ongoing',
+    notes:'HBV reactivation can occur with de novo infection or reactivation of latent virus. Anti-HBc+ donors confer risk. Sustained antiviral therapy essential for HBV prophylaxis.' },
+  { type:'inf', cat:'Viral', name:'Papillomavirus, PTLD',
+    start:180, end:null, continues:true,
+    peak:'>6 mo', display:'M6 → ongoing',
+    notes:'HPV-related malignancy accumulates with cumulative immunosuppression. PTLD (EBV-driven) peaks later. Annual skin surveillance and colonoscopy recommended.' },
+
+  // ── BACTERIAL ──
+  { type:'inf', cat:'Bacterial', name:'Wound / catheter / pneumonia',
+    start:30, end:120, continues:false,
+    peak:'1–4 mo', display:'M1 – M4',
+    notes:'Nosocomial flora dominant early. Gram-negatives (Pseudomonas, Klebsiella), Staph aureus. Surgical site infections in first month. De-escalate antibiotics based on culture.' },
+  { type:'inf', cat:'Bacterial', name:'Nocardia',
+    start:30, end:null, continues:true,
+    peak:'1–6+ mo', display:'M1 → ongoing',
+    notes:'Pulmonary nocardiosis mimics fungal infection. TMP-SMX provides prophylaxis and is first-line treatment. CNS dissemination (~30%) must be excluded. Prolonged therapy (6–12 mo).' },
+  { type:'inf', cat:'Bacterial', name:'Listeria / tuberculosis',
+    start:30, end:null, continues:true,
+    peak:'1–6+ mo', display:'M1 → ongoing',
+    notes:'Listeria monocytogenes: meningitis/septicemia; avoid unpasteurized dairy. TB reactivation varies by geography; IGRA/TST pre-transplant recommended. IGRA preferred (steroid effect on TST).' },
+
+  // ── FUNGAL ──
+  { type:'inf', cat:'Fungal', name:'Pneumocystis',
+    start:60, end:null, continues:true,
+    peak:'2–6+ mo', display:'M2 → ongoing',
+    notes:'PCP prophylaxis with TMP-SMX for ≥6–12 mo post-transplant, or lifelong with high immunosuppression. Co-trimoxazole also covers Toxoplasma and Nocardia.' },
+  { type:'inf', cat:'Fungal', name:'Aspergillus',
+    start:30, end:90, continues:false,
+    peak:'1–3 mo', display:'M1 – M3',
+    notes:'Invasive pulmonary aspergillosis. Lung transplants highest risk. Voriconazole first-line. Environmental exposure (construction) key risk. Galactomannan/beta-D-glucan screening aids diagnosis.' },
+  { type:'inf', cat:'Fungal', name:'Cryptococcus',
+    start:90, end:null, continues:true,
+    peak:'3–6+ mo', display:'M3 → ongoing',
+    notes:'Cryptococcus neoformans: meningitis, pulmonary, disseminated disease. Serum cryptococcal Ag sensitive screening tool. Fluconazole for mild disease; liposomal amphotericin B for severe/CNS.' },
+  { type:'inf', cat:'Fungal', name:'Candida',
+    start:0, end:60, continues:true,
+    peak:'0–2 mo', display:'D0 – M2 → ongoing',
+    notes:'Mucocutaneous and invasive candidiasis early post-op. Fluconazole prophylaxis standard. Non-albicans species (C. glabrata, C. krusei) increasingly prevalent and resistant.' },
+  { type:'inf', cat:'Fungal', name:'Endemic fungi',
+    start:120, end:null, continues:true,
+    peak:'>4 mo', display:'M4 → ongoing',
+    notes:'Histoplasma, Coccidioides, Blastomyces. Geographically restricted but severity amplified by immunosuppression. Travel and residence history essential. Itraconazole / liposomal ampho B.' },
+
+  // ── PARASITIC ──
+  { type:'inf', cat:'Parasitic', name:'Strongyloides',
+    start:60, end:150, continues:false,
+    peak:'2–5 mo', display:'M2 – M5',
+    notes:'Hyperinfection syndrome life-threatening. Screen pre-transplant by serology; treat if positive. Ivermectin effective prophylaxis and treatment. Gram-negative bacteremia from larval gut translocation.' },
+  { type:'inf', cat:'Parasitic', name:'Toxoplasma',
+    start:30, end:120, continues:false,
+    peak:'1–4 mo', display:'M1 – M4',
+    notes:'Donor-derived (D+/R−) highest risk, especially cardiac transplant. TMP-SMX prophylaxis protective. Encephalitis, myocarditis, disseminated disease presentations.' },
+  { type:'inf', cat:'Parasitic', name:'Leishmania',
+    start:30, end:null, continues:true,
+    peak:'1–6+ mo', display:'M1 → ongoing',
+    notes:'Visceral leishmaniasis reactivation or de novo infection. Endemic in Mediterranean, South America, South Asia. Liposomal amphotericin B treatment. Relapse common.' },
+  { type:'inf', cat:'Parasitic', name:'Trypanosoma cruzi',
+    start:60, end:null, continues:true,
+    peak:'2–6+ mo', display:'M2 → ongoing',
+    notes:'Chagas disease: reactivation from donor or recipient. Cardiac (arrhythmia, CHF) and CNS manifestations. Screen at-risk donors/recipients. Benznidazole treatment; PCR monitoring.' },
+];
+
+// ── State ────────────────────────────────────────────────────────────────────
+let activeView = 'all';       // 'all' | 'infections' | 'complications'
+let activeCat = 'all-inf';    // 'all-inf' | 'Viral' | 'Bacterial' | 'Fungal' | 'Parasitic'
+let activeMonth = null;       // days (null = off)
+
+// Color helpers
+const INF_COLORS = { Viral:'#e24b4a', Bacterial:'#c03030', Fungal:'#a32d2d', Parasitic:'#791f1f' };
+const INF_MID    = { Viral:'#f09595', Bacterial:'#e24b4a', Fungal:'#c03030', Parasitic:'#a32d2d' };
+const COMP_COLOR = '#ba7517';
+const COMP_MID   = '#ef9f27';
+
+function getTrackWidth() {
+  const el = document.getElementById('chart-inner');
+  return el ? Math.max(el.clientWidth - 170 - 20, 300) : 700;
+}
+
+function isVisible(item) {
+  if (activeView === 'infections' && item.type !== 'inf') return false;
+  if (activeView === 'complications' && item.type !== 'comp') return false;
+  if (item.type === 'inf' && activeCat !== 'all-inf' && item.cat !== activeCat) return false;
+  return true;
+}
+
+function isActiveAtDay(item, day) {
+  const endDay = item.continues ? 1000 : (item.end ?? 1000);
+  return day >= item.start && day <= endDay;
+}
+
+function makeArrowHead(color) {
+  const d = document.createElement('div');
+  d.style.cssText = `position:absolute;right:0;top:50%;transform:translateY(-50%);width:0;height:0;border-left:7px solid ${color};border-top:4px solid transparent;border-bottom:4px solid transparent;`;
+  return d;
+}
+
+function renderChart() {
+  trackWidth = getTrackWidth();
+  const inner = document.getElementById('chart-inner');
+
+  // Preserve / recreate cursor line
+  inner.innerHTML = '';
+  const cursorLine = document.createElement('div');
+  cursorLine.id = 'cursor-line';
+  if (activeMonth !== null) {
+    const x = daysToX(activeMonth);
+    cursorLine.style.left = (170 + x) + 'px';
+    cursorLine.style.height = '900px'; // will be corrected below
+    cursorLine.classList.add('visible');
+  }
+  inner.appendChild(cursorLine);
+
+  const cellW = trackWidth / TICKS.length;
+
+  // ── ALLOGRAFT COMPLICATIONS section ──
+  if (activeView !== 'infections') {
+    addSectionDivider(inner, 'Allograft Complications', '#ba7517');
+    addCatHead(inner, 'Allograft', 'cat-head comp-label');
+
+    ITEMS.filter(i => i.type === 'comp').forEach(item => {
+      const dim = activeMonth !== null && !isActiveAtDay(item, activeMonth);
+      addRow(inner, item, dim, cellW);
+    });
+  }
+
+  // ── INFECTIONS section ──
+  if (activeView !== 'complications') {
+    addSectionDivider(inner, 'Infections', '#c03030');
+
+    let lastCat = null;
+    ITEMS.filter(i => i.type === 'inf').forEach(item => {
+      if (!isVisible(item)) return;
+      if (item.cat !== lastCat) {
+        if (lastCat !== null) addCatSep(inner);
+        lastCat = item.cat;
+        addCatHead(inner, item.cat, 'cat-head');
+      }
+      const dim = activeMonth !== null && !isActiveAtDay(item, activeMonth);
+      addRow(inner, item, dim, cellW);
+    });
+  }
+
+  // Fix cursor line height
+  cursorLine.style.height = inner.scrollHeight + 'px';
+
+  renderXAxis();
+}
+
+function addSectionDivider(parent, label, color) {
+  const el = document.createElement('div');
+  el.className = 'section-divider';
+  el.style.marginTop = '10px';
+  const lbl = document.createElement('div');
+  lbl.className = 'section-divider-label';
+  lbl.style.color = color;
+  lbl.textContent = label;
+  const line = document.createElement('div');
+  line.className = 'section-divider-line';
+  line.style.background = color;
+  line.style.opacity = '0.25';
+  el.appendChild(lbl);
+  el.appendChild(line);
+  parent.appendChild(el);
+}
+
+function addCatHead(parent, text, cls) {
+  const row = document.createElement('div');
+  row.className = 'row';
+  const lbl = document.createElement('div');
+  lbl.className = 'row-label ' + cls;
+  lbl.textContent = text;
+  const track = document.createElement('div');
+  track.className = 'bar-track';
+  track.style.setProperty('--cell-w', (trackWidth / TICKS.length) + 'px');
+  track.style.height = '18px';
+  row.appendChild(lbl);
+  row.appendChild(track);
+  parent.appendChild(row);
+}
+
+function addCatSep(parent) {
+  const el = document.createElement('div');
+  el.style.cssText = 'height:1px;background:rgba(162,45,45,0.12);margin:4px 0 2px;';
+  parent.appendChild(el);
+}
+
+function addRow(parent, item, dim, cellW) {
+  const isComp = item.type === 'comp';
+  const color = isComp ? COMP_COLOR : INF_COLORS[item.cat];
+  const colorMid = isComp ? COMP_MID : INF_MID[item.cat];
+
+  const row = document.createElement('div');
+  row.className = 'row' + (dim ? ' dimmed' : '');
+  if (!dim && activeMonth !== null) row.classList.add(isComp ? 'highlighted-comp' : 'highlighted');
+
+  const lbl = document.createElement('div');
+  lbl.className = 'row-label' + (isComp ? ' comp-label' : '');
+  lbl.textContent = item.name;
+  lbl.title = item.name;
+  lbl.addEventListener('click', () => showDetail(item));
+  row.appendChild(lbl);
+
+  const track = document.createElement('div');
+  track.className = 'bar-track';
+  track.style.setProperty('--cell-w', cellW + 'px');
+
+  const x1 = daysToX(item.start);
+  const barEndDay = item.end ?? (item.continues ? item.start : 800);
+  const x2 = daysToX(Math.min(barEndDay, AXIS_END_DAYS));
+  const w = x2 - x1;
+
+  if (w > 1) {
+    const bar = document.createElement('div');
+    bar.className = 'bar';
+    bar.style.left = x1 + 'px';
+    bar.style.width = w + 'px';
+    bar.style.background = `linear-gradient(90deg, ${color}, ${colorMid})`;
+    bar.dataset.tip = item.display || `${item.start}–${item.end ?? '+'} days`;
+    bar.addEventListener('click', () => showDetail(item));
+    track.appendChild(bar);
+  }
+
+  if (item.continues) {
+    const arrowStartX = item.end ? Math.min(daysToX(item.end), trackWidth - 12) : x1 + w;
+    const arrowW = trackWidth - arrowStartX - 4;
+    if (arrowW > 8) {
+      const arr = document.createElement('div');
+      arr.className = 'bar-arrow';
+      arr.style.left = arrowStartX + 'px';
+      arr.style.width = arrowW + 'px';
+      arr.style.background = `linear-gradient(to right, ${color}, transparent)`;
+      arr.appendChild(makeArrowHead(color));
+      track.appendChild(arr);
+    }
+  }
+
+  row.appendChild(track);
+  parent.appendChild(row);
+}
+
+function renderXAxis() {
+  const wrap = document.getElementById('x-ticks');
+  wrap.innerHTML = '';
+  wrap.style.position = 'relative';
+  wrap.style.height = '22px';
+  TICKS.forEach(t => {
+    const el = document.createElement('span');
+    el.className = 'x-tick' + (['D0','H24','W1','M1'].includes(t.label) ? ' special' : '');
+    el.textContent = t.label;
+    el.style.left = daysToX(t.days) + 'px';
+    wrap.appendChild(el);
+  });
+}
+
+function showDetail(item) {
+  const isComp = item.type === 'comp';
+  const panel = document.getElementById('detail-panel');
+  panel.className = 'detail-panel' + (isComp ? ' comp-mode' : '');
+  panel.id = 'detail-panel';
+
+  document.getElementById('dp-type').className = 'dp-type ' + item.type;
+  document.getElementById('dp-type').textContent = isComp ? 'Allograft Complication' : `Infection — ${item.cat}`;
+  document.getElementById('dp-name').textContent = item.name;
+  document.getElementById('dp-onset').textContent = item.display?.split('–')[0]?.trim() || '—';
+  document.getElementById('dp-peak').textContent = item.peak || '—';
+  document.getElementById('dp-dur').textContent = item.display || '—';
+  document.getElementById('dp-notes').textContent = item.notes;
+  panel.classList.add('visible');
+}
+
+document.getElementById('dp-close').addEventListener('click', () => {
+  document.getElementById('detail-panel').classList.remove('visible');
+});
+
+// View buttons
+document.querySelectorAll('[data-view]').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('[data-view]').forEach(b => {
+      b.classList.remove('active-all','active-inf','active-comp');
+    });
+    activeView = btn.dataset.view;
+    btn.classList.add(activeView === 'all' ? 'active-all' : activeView === 'infections' ? 'active-inf' : 'active-comp');
+    renderChart();
+  });
+});
+
+// Category buttons
+document.querySelectorAll('[data-cat]').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('[data-cat]').forEach(b => b.classList.remove('active-sub'));
+    btn.classList.add('active-sub');
+    activeCat = btn.dataset.cat;
+    renderChart();
+  });
+});
+
+// Slider
+const slider = document.getElementById('month-slider');
+const sliderLbl = document.getElementById('slider-lbl');
+const badge = document.getElementById('active-badge');
+
+// Slider maps 0–26 "slider units" to days using our tick points
+function sliderToDays(v) {
+  // 0=D0, 1=H24, 2=W1, 3=M1, 4=M6 ... map linearly between TICKS
+  const tickDays = TICKS.map(t=>t.days);
+  const max = 26;
+  const idx = v / (max / (TICKS.length - 1));
+  const lo = Math.floor(idx);
+  const hi = Math.min(lo + 1, TICKS.length - 1);
+  const frac = idx - lo;
+  return tickDays[lo] + frac * (tickDays[hi] - tickDays[lo]);
+}
+
+function formatDay(d) {
+  if (d < 1) return 'D0';
+  if (d < 7) return `H${Math.round(d*24)}`;
+  if (d < 30) return `W${+(d/7).toFixed(1)}`;
+  if (d < 365) return `M${+(d/30).toFixed(1)}`;
+  return `Y${+(d/365).toFixed(2)}`;
+}
+
+slider.addEventListener('input', () => {
+  const v = parseFloat(slider.value);
+  if (v === 0) {
+    activeMonth = null;
+    sliderLbl.textContent = 'Drag to explore';
+    badge.classList.remove('show');
+  } else {
+    activeMonth = sliderToDays(v);
+    sliderLbl.textContent = formatDay(activeMonth);
+    const visItems = ITEMS.filter(i => isVisible(i) && isActiveAtDay(i, activeMonth));
+    document.getElementById('active-month-num').textContent = formatDay(activeMonth);
+    document.getElementById('active-count').textContent = visItems.length;
+    badge.classList.add('show');
+  }
+  renderChart();
+});
+
+let resizeTimer;
+window.addEventListener('resize', () => {
+  clearTimeout(resizeTimer);
+  resizeTimer = setTimeout(renderChart, 80);
+});
+
+renderChart();
+</script>
+</body>
+</html>
